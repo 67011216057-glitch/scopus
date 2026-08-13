@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ดัชนีงานวิจัย — Scopus Research Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#1c2a24; --paper:#f2ede1; --paper-deep:#e8e0cd; --card:#faf7ef;
+    --brass:#a97a35; --brass-deep:#7d5a26; --pine:#2f4a3c; --pine-light:#4c6d5a;
+    --rule:#c9bda0; --red-tab:#8c3b2e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper);
+    background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 3px);
+    color:var(--ink); font-family:'Source Sans 3', sans-serif; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px 80px;}
+  header{ position:relative; padding:56px 0 30px; border-bottom:3px solid var(--ink); }
+  .eyebrow{ font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--brass-deep); display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .eyebrow::before{content:"§";font-size:15px;}
+  h1{ font-family:'Fraunces', serif; font-weight:600; font-size:clamp(34px, 5vw, 58px); line-height:1.02; margin:0 0 12px; letter-spacing:-0.01em; }
+  h1 em{font-style:italic; color:var(--pine);}
+  .subhead{ max-width:640px; font-size:16px; line-height:1.6; color:#43503f; }
+  .accession-no{ position:absolute; top:56px; right:0; font-family:'IBM Plex Mono', monospace; font-size:12px; text-align:right; color:var(--brass-deep); line-height:1.7; }
+  .notice{ margin-top:22px; padding:14px 18px; background:#eef3ea; border:1px solid var(--rule); border-left:4px solid var(--pine); font-size:13.5px; line-height:1.6; color:#2f3f31; font-family:'IBM Plex Mono', monospace; }
+  .notice b{color:var(--pine);}
+  .ledger-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--ink); margin:44px 0 8px; border:1px solid var(--ink); }
+  .stat{ background:var(--card); padding:24px 20px; }
+  .stat .num{ font-family:'Fraunces', serif; font-weight:600; font-size:38px; color:var(--pine); }
+  .stat .lbl{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:#6b6152; margin-top:6px; }
+  .ledger-caption{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:#8a7f6a; text-align:right; letter-spacing:0.04em; margin-bottom:40px; }
+  .sec-label{ display:flex; align-items:baseline; gap:14px; margin:56px 0 22px; }
+  .sec-label .tag{ font-family:'IBM Plex Mono', monospace; font-size:11px; background:var(--pine); color:var(--paper); padding:4px 9px; letter-spacing:0.08em; }
+  .sec-label h2{ font-family:'Fraunces', serif; font-weight:600; font-size:24px; margin:0; }
+  .sec-label .rule{flex:1; height:1px; background:var(--rule); align-self:center;}
+  .card{ background:var(--card); border:1px solid var(--rule); padding:26px; }
+  .card-title{ font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--brass-deep); margin-bottom:18px; }
+  .grid-2{display:grid; grid-template-columns:1.3fr 1fr; gap:24px;}
+  .grid-2-even{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  canvas{max-height:320px;}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th{ text-align:left; font-family:'IBM Plex Mono', monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color:#6b6152; padding:8px 10px; border-bottom:2px solid var(--ink); }
+  td{padding:9px 10px; border-bottom:1px solid var(--rule); vertical-align:top;}
+  tr:hover td{background:#f0ead9;}
+  .bar-cell{position:relative;}
+  .bar-track{height:8px; background:var(--paper-deep); position:relative; width:100%; margin-top:5px;}
+  .bar-fill{position:absolute; top:0; left:0; height:100%; background:var(--pine-light);}
+  .cite-num{ font-family:'IBM Plex Mono', monospace; font-weight:600; color:var(--red-tab); white-space:nowrap; }
+  footer{ margin-top:70px; padding-top:22px; border-top:1px solid var(--rule); display:flex; justify-content:space-between; align-items:center; font-family:'IBM Plex Mono', monospace; font-size:11px; color:#8a7f6a; letter-spacing:0.03em; flex-wrap:wrap; gap:10px; }
+  @media (max-width:800px){
+    .ledger-row{grid-template-columns:repeat(2,1fr);}
+    .grid-2, .grid-2-even{grid-template-columns:1fr;}
+    .accession-no{position:static; margin-top:16px; text-align:left;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="accession-no">SCOPUS ACC. LOG<br>EXPORTED 13 AUG 2026</div>
+    <div class="eyebrow">Bibliometric Summary — Live Import</div>
+    <h1>ดัชนีรวมงานวิจัย<br><em>ที่จัดทำดัชนีใน Scopus</em></h1>
+    <p class="subhead">สรุปข้อมูลบรรณานุกรมจากไฟล์ Scopus export จริงของคุณ (1,000 รายการ) ครอบคลุมประเภทเอกสาร การเข้าถึงแบบเปิด วารสารและผู้เขียนที่พบมากที่สุด คำสำคัญเด่น และบทความที่ถูกอ้างอิงสูงสุด</p>
+    <div class="notice"><b>สถานะข้อมูล:</b> คำนวณจากไฟล์ scopus_export_Aug_13-2026 ที่อัปโหลดจริง — ทุกรายการอยู่ในปีตีพิมพ์ 2024 เพียงปีเดียว จึงไม่แสดงกราฟแนวโน้มรายปี</div>
+  </header>
+
+  <div class="ledger-row">
+    <div class="stat"><div class="num">1,000</div><div class="lbl">Total documents</div></div>
+    <div class="stat"><div class="num">12,303</div><div class="lbl">Total citations</div></div>
+    <div class="stat"><div class="num">12.3</div><div class="lbl">Avg. citations / doc</div></div>
+    <div class="stat"><div class="num">4,880</div><div class="lbl">Unique authors</div></div>
+  </div>
+  <div class="ledger-caption">Publication year: 2024 · Source: uploaded Scopus CSV export</div>
+
+  <section>
+    <div class="sec-label"><span class="tag">01</span><h2>คำสำคัญเด่นในงานวิจัย</h2><span class="rule"></span></div>
+    <div class="card">
+      <div class="card-title">Top author keywords (frequency)</div>
+      <canvas id="keywordChart"></canvas>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label"><span class="tag">02</span><h2>ประเภทเอกสารและการเข้าถึง</h2><span class="rule"></span></div>
+    <div class="grid-2-even">
+      <div class="card">
+        <div class="card-title">Documents by type</div>
+        <canvas id="typeChart"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title">Open access status</div>
+        <canvas id="oaChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label"><span class="tag">03</span><h2>วารสาร/แหล่งตีพิมพ์ และผู้เขียนชั้นนำ</h2><span class="rule"></span></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Top source titles</div>
+        <table><thead><tr><th>Source</th><th style="text-align:right">Docs</th><th></th></tr></thead><tbody id="sourceTable"></tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-title">Top authors (by doc count)</div>
+        <table><thead><tr><th>Author</th><th style="text-align:right">Docs</th><th></th></tr></thead><tbody id="authorTable"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label"><span class="tag">04</span><h2>บทความที่ถูกอ้างอิงสูงสุด</h2><span class="rule"></span></div>
+    <div class="card">
+      <div class="card-title">Most cited documents in this export</div>
+      <table>
+        <thead><tr><th>Title</th><th>Source</th><th style="text-align:right">Cited by</th></tr></thead>
+        <tbody id="citedTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>SCOPUS RESEARCH LEDGER — DATA FROM UPLOADED EXPORT</span>
+    <span>Chart.js · single-file HTML · no external data calls</span>
+  </footer>
+</div>
+
+<script>
+Chart.defaults.font.family = "'Source Sans 3', sans-serif";
+Chart.defaults.color = "#43503f";
+const pine="#2f4a3c", pineLight="#4c6d5a", brass="#a97a35", brassDeep="#7d5a26", redTab="#8c3b2e", paper="#f2ede1";
+
+const topKeywords = [
+  ["Artificial Intelligence",82],["Machine Learning",70],["Deep Learning",49],
+  ["Computer Science",19],["Computer Vision",17],["Bibliometric Analysis",16],
+  ["Computer Science Education",15],["Data Science",15],["Data Science Applications In Education",14],
+  ["Education",12],["Computational Thinking",11],["Large Language Models",11]
+];
+
+const docType = {"Article":822,"Conference paper":178};
+const oaCounts = {"Open Access":600,"Not Open Access":400};
+
+const topSources = [
+  {name:"ACM International Conference Proceeding Series", docs:41},
+  {name:"ASEE Annual Conference and Exposition, Conference Proceedings", docs:26},
+  {name:"AIP Conference Proceedings", docs:24},
+  {name:"PLoS ONE", docs:22},
+  {name:"Scientific Reports", docs:17},
+  {name:"Applied Sciences (Switzerland)", docs:11},
+  {name:"iScience", docs:10},
+  {name:"Sensors", docs:9}
+];
+
+const topAuthors = [
+  {name:"Shirokov, Dmitry", docs:3}, {name:"Chen, Xin", docs:3}, {name:"Dafik", docs:3},
+  {name:"Li, Yuhang", docs:2}, {name:"Wang, Qiang", docs:2}, {name:"Zhang, Peng", docs:2},
+  {name:"Wang, Wei", docs:2}, {name:"Huang, Xin", docs:2}
+];
+
+const topCited = [
+  {title:"The HADDOCK2.4 web server for integrative modeling of biomolecular complexes", source:"Nature Protocols", cited:478},
+  {title:"Prompt engineering in consistency and reliability with the evidence-based guideline for LLMs", source:"npj Digital Medicine", cited:354},
+  {title:"A Comprehensive Survey on Community Detection With Deep Learning", source:"IEEE Trans. Neural Networks and Learning Systems", cited:351},
+  {title:"PDF-5+: A comprehensive Powder Diffraction File™ for materials characterization", source:"Powder Diffraction", cited:261},
+  {title:"Towards Human-Centered Explainable AI: A Survey of User Studies for Model Explanations", source:"IEEE Trans. Pattern Analysis and Machine Intelligence", cited:219},
+  {title:"Applications of Explainable Artificial Intelligence in Finance — a systematic review", source:"Management Review Quarterly", cited:205}
+];
+
+new Chart(document.getElementById('keywordChart'), {
+  type: 'bar',
+  data: { labels: topKeywords.map(k=>k[0]), datasets:[{ data: topKeywords.map(k=>k[1]), backgroundColor: pineLight, borderRadius:2 }] },
+  options: { indexAxis:'y', plugins:{legend:{display:false}}, scales:{ x:{grid:{color:"#dcd3bc"}, beginAtZero:true}, y:{grid:{display:false}} } }
+});
+
+new Chart(document.getElementById('typeChart'), {
+  type: 'doughnut',
+  data: { labels: Object.keys(docType), datasets:[{ data: Object.values(docType), backgroundColor:[pine, brass], borderColor:paper, borderWidth:3 }] },
+  options: { plugins:{ legend:{ position:'bottom', labels:{boxWidth:12,padding:14,font:{size:11.5}} } } }
+});
+
+new Chart(document.getElementById('oaChart'), {
+  type: 'doughnut',
+  data: { labels: Object.keys(oaCounts), datasets:[{ data: Object.values(oaCounts), backgroundColor:[pineLight, redTab], borderColor:paper, borderWidth:3 }] },
+  options: { plugins:{ legend:{ position:'bottom', labels:{boxWidth:12,padding:14,font:{size:11.5}} } } }
+});
+
+function fillBarTable(tbodyId, rows){
+  const max = Math.max(...rows.map(r=>r.docs));
+  document.getElementById(tbodyId).innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.name}</td>
+      <td style="text-align:right; font-family:'IBM Plex Mono', monospace;">${r.docs}</td>
+      <td class="bar-cell" style="width:100px;"><div class="bar-track"><div class="bar-fill" style="width:${(r.docs/max*100).toFixed(0)}%"></div></div></td>
+    </tr>`).join('');
+}
+fillBarTable('sourceTable', topSources);
+fillBarTable('authorTable', topAuthors);
+
+document.getElementById('citedTable').innerHTML = topCited.map(p => `
+  <tr>
+    <td>${p.title}</td>
+    <td style="white-space:nowrap; color:#6b6152;">${p.source}</td>
+    <td style="text-align:right;" class="cite-num">${p.cited}</td>
+  </tr>`).join('');
+</script>
+</body>
+</html>
